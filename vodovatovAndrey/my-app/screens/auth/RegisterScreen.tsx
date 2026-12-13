@@ -6,16 +6,19 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 
+import { registerUser } from "../../services/authApi";
+
 export default function RegisterScreen({ onBack }: any) {
-  const [name, setName] = useState("");
-  const [login, setLogin] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = () => {
-    if (!name.trim() || !login.trim() || !password || !confirmPassword) {
+  const handleRegister = async () => {
+    if (!email.trim() || !password || !confirmPassword) {
       Alert.alert("Ошибка", "Заполните все поля");
       return;
     }
@@ -25,12 +28,31 @@ export default function RegisterScreen({ onBack }: any) {
       return;
     }
 
-    Alert.alert("Успешно", "Регистрация прошла успешно", [
-      {
-        text: "OK",
-        onPress: onBack,
-      },
-    ]);
+    try {
+      setLoading(true);
+
+      await registerUser(email.trim(), password);
+
+      Alert.alert(
+        "Успешно",
+        "Регистрация прошла успешно. Теперь вы можете войти.",
+        [
+          {
+            text: "OK",
+            onPress: onBack,
+          },
+        ],
+      );
+    } catch (error) {
+      Alert.alert(
+        "Ошибка регистрации",
+        error instanceof Error
+          ? error.message
+          : "Не удалось зарегистрироваться",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -40,16 +62,10 @@ export default function RegisterScreen({ onBack }: any) {
 
       <TextInput
         style={styles.input}
-        placeholder="Имя пользователя"
-        value={name}
-        onChangeText={setName}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Логин"
-        value={login}
-        onChangeText={setLogin}
+        placeholder="Электронная почта"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
         autoCapitalize="none"
       />
 
@@ -69,11 +85,19 @@ export default function RegisterScreen({ onBack }: any) {
         secureTextEntry
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleRegister}>
-        <Text style={styles.buttonText}>Зарегистрироваться</Text>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={handleRegister}
+        disabled={loading}
+      >
+        {loading ? (
+          <ActivityIndicator color="#000" />
+        ) : (
+          <Text style={styles.buttonText}>Зарегистрироваться</Text>
+        )}
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={onBack}>
+      <TouchableOpacity onPress={onBack} disabled={loading}>
         <Text style={styles.backText}>Уже есть аккаунт? Войти</Text>
       </TouchableOpacity>
     </View>

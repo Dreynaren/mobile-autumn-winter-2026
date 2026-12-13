@@ -15,6 +15,7 @@ import CreatePostScreen from "./screens/CreatePostScreen";
 import EditPostScreen from "./screens/EditPostScreen";
 import LoginScreen from "./screens/auth/LoginScreen";
 import RegisterScreen from "./screens/auth/RegisterScreen";
+import { AuthResponse } from "./services/authApi";
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -76,13 +77,14 @@ function MainApp({ onLogout }: { onLogout: () => void }) {
     >
       <Tab.Screen
         name="Главная"
-        component={() => <WelcomeScreen onLogout={onLogout} />}
         options={{
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home" color={color} size={size} />
           ),
         }}
-      />
+      >
+        {(props) => <WelcomeScreen {...props} onLogout={onLogout} />}
+      </Tab.Screen>
 
       <Tab.Screen
         name="Счетчик"
@@ -142,18 +144,26 @@ function MainApp({ onLogout }: { onLogout: () => void }) {
 }
 
 export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [authData, setAuthData] = useState<AuthResponse | null>(null);
   const [showRegister, setShowRegister] = useState(false);
+
+  const handleLogin = (data: AuthResponse) => {
+    setAuthData(data);
+  };
+
+  const handleLogout = () => {
+    setAuthData(null);
+  };
 
   return (
     <NavigationContainer>
-      {isLoggedIn ? (
-        <MainApp onLogout={() => setIsLoggedIn(false)} />
+      {authData ? (
+        <MainApp onLogout={handleLogout} />
       ) : showRegister ? (
         <RegisterScreen onBack={() => setShowRegister(false)} />
       ) : (
         <LoginScreen
-          onLogin={() => setIsLoggedIn(true)}
+          onLogin={handleLogin}
           onRegister={() => setShowRegister(true)}
         />
       )}

@@ -5,19 +5,36 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
 
-export default function LoginScreen({ onLogin, onRegister }: any) {
-  const [login, setLogin] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+import { loginUser } from "../../services/authApi";
 
-  const handleLogin = () => {
-    if (login === "admin" && password === "12345") {
-      setError("");
-      onLogin();
-    } else {
-      setError("Неверный логин или пароль");
+export default function LoginScreen({ onLogin, onRegister }: any) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    if (!email.trim() || !password) {
+      Alert.alert("Ошибка", "Заполните все поля");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const data = await loginUser(email.trim(), password);
+
+      onLogin(data);
+    } catch (error) {
+      Alert.alert(
+        "Ошибка входа",
+        error instanceof Error ? error.message : "Не удалось войти",
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -28,9 +45,10 @@ export default function LoginScreen({ onLogin, onRegister }: any) {
 
       <TextInput
         style={styles.input}
-        placeholder="Логин"
-        value={login}
-        onChangeText={setLogin}
+        placeholder="Электронная почта"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
         autoCapitalize="none"
       />
 
@@ -42,13 +60,19 @@ export default function LoginScreen({ onLogin, onRegister }: any) {
         secureTextEntry
       />
 
-      {error !== "" && <Text style={styles.error}>{error}</Text>}
-
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Войти</Text>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={handleLogin}
+        disabled={loading}
+      >
+        {loading ? (
+          <ActivityIndicator color="#000" />
+        ) : (
+          <Text style={styles.buttonText}>Войти</Text>
+        )}
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={onRegister}>
+      <TouchableOpacity onPress={onRegister} disabled={loading}>
         <Text style={styles.registerText}>
           Нет аккаунта? Зарегистрироваться
         </Text>
@@ -99,11 +123,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
     color: "#000",
-  },
-  error: {
-    color: "red",
-    textAlign: "center",
-    marginBottom: 10,
   },
   registerText: {
     textAlign: "center",
