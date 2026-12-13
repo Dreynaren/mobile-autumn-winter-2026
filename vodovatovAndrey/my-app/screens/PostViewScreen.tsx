@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import {
   View,
   Text,
@@ -18,38 +19,40 @@ export default function PostViewScreen({ route, navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    let cancelled = false;
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
 
-    async function loadPost() {
-      try {
-        setLoading(true);
-        setError("");
+      async function loadPost() {
+        try {
+          setLoading(true);
+          setError("");
 
-        const data = await getPost(id);
+          const data = await getPost(id);
 
-        if (!cancelled) {
-          setPost(data);
-        }
-      } catch (e) {
-        if (!cancelled) {
-          setError(
-            e instanceof Error ? e.message : "Не удалось загрузить пост",
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
+          if (!cancelled) {
+            setPost(data);
+          }
+        } catch (e) {
+          if (!cancelled) {
+            setError(
+              e instanceof Error ? e.message : "Не удалось загрузить пост",
+            );
+          }
+        } finally {
+          if (!cancelled) {
+            setLoading(false);
+          }
         }
       }
-    }
 
-    loadPost();
+      loadPost();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
+      return () => {
+        cancelled = true;
+      };
+    }, [id]),
+  );
 
   if (loading) {
     return (

@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -12,6 +13,8 @@ import PostsScreen from "./screens/PostsScreen";
 import PostViewScreen from "./screens/PostViewScreen";
 import CreatePostScreen from "./screens/CreatePostScreen";
 import EditPostScreen from "./screens/EditPostScreen";
+import LoginScreen from "./screens/auth/LoginScreen";
+import RegisterScreen from "./screens/auth/RegisterScreen";
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -46,96 +49,114 @@ function PostsStack() {
   );
 }
 
+function MainApp({ onLogout }: { onLogout: () => void }) {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+
+        tabBarStyle: {
+          backgroundColor: "#fffdf7",
+          borderTopWidth: 0,
+          height: 100,
+          paddingBottom: 40,
+          padding: 15,
+        },
+
+        tabBarItemStyle: {
+          borderWidth: 3,
+          borderColor: "#111111",
+          borderRadius: 12,
+          marginHorizontal: 5,
+        },
+
+        tabBarActiveTintColor: "#111111",
+        tabBarInactiveTintColor: "#111111",
+      }}
+    >
+      <Tab.Screen
+        name="Главная"
+        component={() => <WelcomeScreen onLogout={onLogout} />}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" color={color} size={size} />
+          ),
+        }}
+      />
+
+      <Tab.Screen
+        name="Счетчик"
+        component={CounterScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="flask" color={color} size={size} />
+          ),
+        }}
+      />
+
+      <Tab.Screen
+        name="Ввод текста"
+        component={TextInputScreen}
+        options={{
+          title: "Ввод текста",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="text" color={color} size={size} />
+          ),
+        }}
+      />
+
+      <Tab.Screen
+        name="UseEffect"
+        component={UseEffectScreen}
+        options={{
+          title: "UseEffect",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="refresh" color={color} size={size} />
+          ),
+        }}
+      />
+
+      <Tab.Screen
+        name="Посты"
+        component={PostsStack}
+        options={{
+          title: "Посты",
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="list" color={color} size={size} />
+          ),
+        }}
+      />
+
+      <Tab.Screen
+        name="О нас"
+        component={AboutUsScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="information-circle" color={color} size={size} />
+          ),
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
 export default function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
+
   return (
     <NavigationContainer>
-      <Tab.Navigator
-        screenOptions={{
-          headerShown: false,
-
-          tabBarStyle: {
-            backgroundColor: "#fffdf7",
-            borderTopWidth: 0,
-            height: 100,
-            paddingBottom: 40,
-            padding: 15,
-          },
-
-          tabBarItemStyle: {
-            borderWidth: 3,
-            borderColor: "#111111",
-            borderRadius: 12,
-            marginHorizontal: 5,
-          },
-
-          tabBarActiveTintColor: "#111111",
-          tabBarInactiveTintColor: "#111111",
-        }}
-      >
-        <Tab.Screen
-          name="Главная"
-          component={WelcomeScreen}
-          options={{
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="home" color={color} size={size} />
-            ),
-          }}
+      {isLoggedIn ? (
+        <MainApp onLogout={() => setIsLoggedIn(false)} />
+      ) : showRegister ? (
+        <RegisterScreen onBack={() => setShowRegister(false)} />
+      ) : (
+        <LoginScreen
+          onLogin={() => setIsLoggedIn(true)}
+          onRegister={() => setShowRegister(true)}
         />
-
-        <Tab.Screen
-          name="Счетчик"
-          component={CounterScreen}
-          options={{
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="flask" color={color} size={size} />
-            ),
-          }}
-        />
-
-        <Tab.Screen
-          name="Ввод текста"
-          component={TextInputScreen}
-          options={{
-            title: "Ввод текста",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="text" color={color} size={size} />
-            ),
-          }}
-        />
-
-        <Tab.Screen
-          name="UseEffect"
-          component={UseEffectScreen}
-          options={{
-            title: "UseEffect",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="refresh" color={color} size={size} />
-            ),
-          }}
-        />
-
-        <Tab.Screen
-          name="Посты"
-          component={PostsStack}
-          options={{
-            title: "Посты",
-            headerShown: false,
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="list" color={color} size={size} />
-            ),
-          }}
-        />
-
-        <Tab.Screen
-          name="О нас"
-          component={AboutUsScreen}
-          options={{
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="information-circle" color={color} size={size} />
-            ),
-          }}
-        />
-      </Tab.Navigator>
+      )}
     </NavigationContainer>
   );
 }
