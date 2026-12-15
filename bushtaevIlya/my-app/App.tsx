@@ -4,6 +4,7 @@ import WelcomeScreen from './screens/WelcomeScreen';
 import PlaceholderScreen from './screens/PlaceholderScreen';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import CounterScreen from './screens/CounterScreen';
 const Tab = createBottomTabNavigator()
 
 export default function App() {
@@ -11,7 +12,7 @@ export default function App() {
     <NavigationContainer>
       <Tab.Navigator>
         <Tab.Screen name="Home" component={WelcomeScreen} />
-        <Tab.Screen name="Feed" component={PlaceholderScreen} />
+        <Tab.Screen name="Number" component={CounterScreen} />
         <Tab.Screen name="Profile" component={PlaceholderScreen} />
 
       </Tab.Navigator>
