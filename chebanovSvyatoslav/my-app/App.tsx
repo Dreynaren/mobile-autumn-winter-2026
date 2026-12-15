@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-
+import AuthScreen from './screens/AuthScreen';
 import WelcomeScreen from './screens/WelcomeScreen';
 import LabsScreen from './screens/LabsScreen';
 import NameScreen from './screens/NameScreen';
@@ -35,6 +35,7 @@ function Tabs() {
         tabBarIcon: ({ color, size }) => {
           let iconName: keyof typeof Ionicons.glyphMap = 'home-outline';
           if (route.name === 'Home') iconName = 'home-outline';
+          else if (route.name === 'Auth') iconName = 'log-in-outline';
           else if (route.name === 'Labs') iconName = 'flask-outline';
           else if (route.name === 'Name') iconName = 'text-outline';
           else if (route.name === 'Effects') iconName = 'time-outline';
@@ -50,6 +51,7 @@ function Tabs() {
       <Tab.Screen name="Effects" component={EffectsScreen} />
       <Tab.Screen name="Posts" component={PostsStack} options={{ headerShown: false }} />
       <Tab.Screen name="About" component={AboutScreen} />
+      <Tab.Screen name="Auth" component={AuthScreen} options={{ title: 'Registration',}}/>
     </Tab.Navigator>
   );
 }
