@@ -11,6 +11,9 @@ import {
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { loginUser, registerUser } from '../src/api';
+import { useAuth } from '../src/context/AuthContext';
 
 type RootTabParamList = {
   Home: undefined;
@@ -23,16 +26,16 @@ type RootTabParamList = {
 
 export default function AuthScreen() {
   const navigation = useNavigation<BottomTabNavigationProp<RootTabParamList>>();
+  const { signIn } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
 
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = () => {
-    if (!email.trim() || !password.trim() || (!isLogin && !name.trim())) {
-      Alert.alert('Ошибка', 'Заполни все обязательные поля');
+  const handleSubmit = async () => {
+    if (!email.trim() || !password.trim()) {
+      Alert.alert('Ошибка', 'Заполни email и пароль');
       return;
     }
 
@@ -43,28 +46,27 @@ export default function AuthScreen() {
 
     setIsLoading(true);
 
-    // Заглушка запроса к серверу
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const response = isLogin
+        ? await loginUser(email.trim(), password)
+        : await registerUser(email.trim(), password);
+      await signIn(response.token, response.user);
 
-      if (isLogin) {
-        Alert.alert(
-          'Вход выполнен (Заглушка)',
-          `Вы вошли как ${email.trim()}.\nБэкенд пока не подключен.`,
-          [{ text: 'ОК', onPress: () => navigation.navigate('Home') }]
-        );
-      } else {
-        Alert.alert(
-          'Регистрация успешна (Заглушка)',
-          `Аккаунт для ${name.trim()} создан.\nБэкенд пока не подключен.`,
-          [{ text: 'ОК', onPress: () => navigation.navigate('Home') }]
-        );
-      }
-
-      setName('');
       setEmail('');
       setPassword('');
-    }, 800);
+
+      Alert.alert(
+        'Успешно',
+        isLogin
+          ? `Добро пожаловать, ${response.user.email}!`
+          : `Аккаунт ${response.user.email} создан!`,
+        [{ text: 'ОК', onPress: () => navigation.navigate('Home') }]
+      );
+    } catch (error: any) {
+      Alert.alert('Ошибка', error.message || 'Не удалось связаться с сервером');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const toggleMode = () => {
@@ -79,17 +81,6 @@ export default function AuthScreen() {
     >
       <View style={styles.container}>
         <Text style={styles.title}>{isLogin ? 'Вход' : 'Регистрация'}</Text>
-
-        {/* Поле имени показываем только при регистрации */}
-        {!isLogin && (
-          <TextInput
-            style={styles.input}
-            value={name}
-            onChangeText={setName}
-            placeholder="Имя"
-            autoCapitalize="words"
-          />
-        )}
 
         <TextInput
           style={styles.input}
@@ -144,8 +135,7 @@ const styles = StyleSheet.create({
     padding: 24,
     backgroundColor: '#fff',
   },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 8 },
-  subtitle: { fontSize: 16, color: '#666', marginBottom: 24 },
+  title: { fontSize: 28, fontWeight: '700', marginBottom: 24 },
   input: {
     width: '100%',
     borderWidth: 1,
