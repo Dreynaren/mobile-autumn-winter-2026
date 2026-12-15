@@ -1,11 +1,18 @@
 import { StatusBar } from 'expo-status-bar';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
 
 export default function WelcomeScreen(){
+  const [username, setName] = useState('');
   return (
     <View style = {styles.container}>
       <Text style = {styles.title} >Добро∙пожаловать</Text>
-      <Pressable style = {styles.button} onPress={()=> Alert.alert('Привет')}>
+      <TextInput style = {styles.title} 
+        value ={username} onChangeText={setName} placeholder="Введите имя"  autoCapitalize="words">
+
+      </TextInput>
+      <Pressable style = {styles.button} 
+        onPress={()=> Alert.alert('Приветствие',`${username.trim() ? `Привет, ${username.trim()}!` : 'Привет!'}`)}>
         <Text style = {styles.buttonText}>Привет</Text>
       </Pressable>
     </View>
