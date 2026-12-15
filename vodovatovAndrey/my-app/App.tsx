@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -12,6 +13,9 @@ import PostsScreen from "./screens/PostsScreen";
 import PostViewScreen from "./screens/PostViewScreen";
 import CreatePostScreen from "./screens/CreatePostScreen";
 import EditPostScreen from "./screens/EditPostScreen";
+import LoginScreen from "./screens/auth/LoginScreen";
+import RegisterScreen from "./screens/auth/RegisterScreen";
+import { AuthResponse } from "./services/authApi";
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -46,96 +50,123 @@ function PostsStack() {
   );
 }
 
-export default function App() {
+function MainApp({ onLogout }: { onLogout: () => void }) {
   return (
-    <NavigationContainer>
-      <Tab.Navigator
-        screenOptions={{
-          headerShown: false,
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
 
-          tabBarStyle: {
-            backgroundColor: "#fffdf7",
-            borderTopWidth: 0,
-            height: 100,
-            paddingBottom: 40,
-            padding: 15,
-          },
+        tabBarStyle: {
+          backgroundColor: "#fffdf7",
+          borderTopWidth: 0,
+          height: 100,
+          paddingBottom: 40,
+          padding: 15,
+        },
 
-          tabBarItemStyle: {
-            borderWidth: 3,
-            borderColor: "#111111",
-            borderRadius: 12,
-            marginHorizontal: 5,
-          },
+        tabBarItemStyle: {
+          borderWidth: 3,
+          borderColor: "#111111",
+          borderRadius: 12,
+          marginHorizontal: 5,
+        },
 
-          tabBarActiveTintColor: "#111111",
-          tabBarInactiveTintColor: "#111111",
+        tabBarActiveTintColor: "#111111",
+        tabBarInactiveTintColor: "#111111",
+      }}
+    >
+      <Tab.Screen
+        name="Главная"
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" color={color} size={size} />
+          ),
         }}
       >
-        <Tab.Screen
-          name="Главная"
-          component={WelcomeScreen}
-          options={{
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="home" color={color} size={size} />
-            ),
-          }}
-        />
+        {(props) => <WelcomeScreen {...props} onLogout={onLogout} />}
+      </Tab.Screen>
 
-        <Tab.Screen
-          name="Счетчик"
-          component={CounterScreen}
-          options={{
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="flask" color={color} size={size} />
-            ),
-          }}
-        />
+      <Tab.Screen
+        name="Счетчик"
+        component={CounterScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="flask" color={color} size={size} />
+          ),
+        }}
+      />
 
-        <Tab.Screen
-          name="Ввод текста"
-          component={TextInputScreen}
-          options={{
-            title: "Ввод текста",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="text" color={color} size={size} />
-            ),
-          }}
-        />
+      <Tab.Screen
+        name="Ввод текста"
+        component={TextInputScreen}
+        options={{
+          title: "Ввод текста",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="text" color={color} size={size} />
+          ),
+        }}
+      />
 
-        <Tab.Screen
-          name="UseEffect"
-          component={UseEffectScreen}
-          options={{
-            title: "UseEffect",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="refresh" color={color} size={size} />
-            ),
-          }}
-        />
+      <Tab.Screen
+        name="UseEffect"
+        component={UseEffectScreen}
+        options={{
+          title: "UseEffect",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="refresh" color={color} size={size} />
+          ),
+        }}
+      />
 
-        <Tab.Screen
-          name="Посты"
-          component={PostsStack}
-          options={{
-            title: "Посты",
-            headerShown: false,
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="list" color={color} size={size} />
-            ),
-          }}
-        />
+      <Tab.Screen
+        name="Посты"
+        component={PostsStack}
+        options={{
+          title: "Посты",
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="list" color={color} size={size} />
+          ),
+        }}
+      />
 
-        <Tab.Screen
-          name="О нас"
-          component={AboutUsScreen}
-          options={{
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="information-circle" color={color} size={size} />
-            ),
-          }}
+      <Tab.Screen
+        name="О нас"
+        component={AboutUsScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="information-circle" color={color} size={size} />
+          ),
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+export default function App() {
+  const [authData, setAuthData] = useState<AuthResponse | null>(null);
+  const [showRegister, setShowRegister] = useState(false);
+
+  const handleLogin = (data: AuthResponse) => {
+    setAuthData(data);
+  };
+
+  const handleLogout = () => {
+    setAuthData(null);
+  };
+
+  return (
+    <NavigationContainer>
+      {authData ? (
+        <MainApp onLogout={handleLogout} />
+      ) : showRegister ? (
+        <RegisterScreen onBack={() => setShowRegister(false)} />
+      ) : (
+        <LoginScreen
+          onLogin={handleLogin}
+          onRegister={() => setShowRegister(true)}
         />
-      </Tab.Navigator>
+      )}
     </NavigationContainer>
   );
 }
