@@ -9,6 +9,9 @@
 - [Пара 1](curs/para1) — старт, ИИ, первый PR
 - [Пара 2](curs/para2) — JSX, Welcome, Bottom Tabs
 - [Пара 3](curs/para3) — useState, TextInput, useEffect, просмотр постов
+- [Пара 4](curs/para4) — создание поста (`POST`)
+- [Пара 5](curs/para5) — правка и удаление поста (`PUT` / `DELETE`)
+- [Пара 6](curs/para6) — on-device LLM (Apple FM + Llama Chat)
 
 Не копируй материалы себе в папку. Читай задание здесь, делай работу **в своей** папке `фамилияИмя`.
 
@@ -23,16 +26,14 @@
 gerasimovGeorgiy/
 ├── README.md
 ├── curs/                 # задания по парам
-│   ├── para1/
-│   ├── para2/
-│   └── para3/
+│   ├── para1/ … para6/
 ├── go-server/            # git submodule → arri1/go-server
 └── mobile-app/           # Expo-проект
     ├── .cursor/          # правила для Cursor
     ├── SPECS.md          # объединённая спецификация
-    ├── SPECS/            # lab specs (useState … posts)
+    ├── SPECS/            # lab specs (useState … chat)
     ├── App.tsx           # Bottom Tabs
-    └── src/screens/      # Posts, Create, Counter, Name, Timer, Hello, About
+    └── src/screens/      # Chat, Posts, Create, Counter, Name, Timer, Hello, About
 ```
 
 После клонирования курса подтяни сабмодуль:
@@ -55,6 +56,15 @@ npm start        # Expo Go
 ```
 
 Для iOS нужен Xcode, для Android — Android Studio. Можно открыть проект в Expo Go по QR-коду.
+
+Вкладка **Chat** — on-device LLM ([React Native AI](https://github.com/callstackincubator/ai)): по умолчанию **Llama** (Qwen 0.5B GGUF), опционально Apple Foundation Models. В Expo Go нативные модули недоступны. Сборка:
+
+```bash
+cd mobile-app
+npx expo run:ios --device "iPhone 17 Pro"
+```
+
+Нужны New Architecture и плагин `llama.rn`. Для Apple Intelligence — iOS 26+ и model assets на Mac/устройстве; на симуляторе Apple часто падает с `GenerationError -1`, поэтому в лабе основной путь — Llama.
 
 ## Пара 3
 

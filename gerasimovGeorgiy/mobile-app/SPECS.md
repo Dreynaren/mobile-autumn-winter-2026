@@ -20,6 +20,7 @@
 
 | Вкладка | Экран | Статус |
 | --- | --- | --- |
+| Chat | `ChatScreen` | on-device Llama (`@react-native-ai/llama`) + `streamText` |
 | Posts | `PostsScreen` | done: GET posts, FlatList, loading/error/empty |
 | Create | `CreatePostScreen` | done: POST new post |
 | Counter | `CounterScreen` | done: useState counter |
@@ -47,7 +48,7 @@ Welcome-экран (`WelcomeScreen`) собран по лабе, но вклад
 - Ограничения: View, Text, Pressable/Button, StyleSheet
 - Не делаем: сложную навигацию из кнопки, анимации, UI-kit
 
-Текущее состояние: табы есть (Posts / Create / Counter / Name / Timer / Hello / About), Welcome без отдельной вкладки.
+Текущее состояние: табы есть (Chat / Posts / Create / Counter / Name / Timer / Hello / About), Welcome без отдельной вкладки.
 
 ### Lab — useState, счётчик
 
@@ -104,6 +105,14 @@ Welcome-экран (`WelcomeScreen`) собран по лабе, но вклад
 - В заголовке фамилия (`Gerasimov: …`); чужие посты не трогаем
 
 Подробно: `SPECS/lab-create-post.md`.
+
+### Chat — on-device Apple Intelligence
+
+Цель: вкладка Chat, как [React Native AI](https://github.com/callstackincubator/ai): `streamText` + `@react-native-ai/apple`.
+
+- Polyfills в `src/polyfills.ts`, модель `apple()`, ответы стримятся в пузырьки
+- Без API-ключа: инференс на устройстве
+- Expo Go не подходит — нужен `npx expo run:ios`, iOS 26+, Apple Intelligence
 
 ## Цели семестра
 
