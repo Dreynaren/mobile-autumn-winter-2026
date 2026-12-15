@@ -2,7 +2,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import WelcomeScreen from './screens/WelcomeScreen';
 import CounterScreen from './screens/CounterScreen';
-import PlaceholderScreen from './screens/PlaceholderScreen';
+import NameScreen from './screens/NameScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -11,8 +11,8 @@ export default function App() {
     <NavigationContainer>
       <Tab.Navigator>
         <Tab.Screen name="Home" component={WelcomeScreen} />
-        <Tab.Screen name="Counter" component={CounterScreen} />
-        <Tab.Screen name="About" component={PlaceholderScreen} />
+        <Tab.Screen name="Labs" component={CounterScreen} />
+        <Tab.Screen name="Name" component={NameScreen} />
       </Tab.Navigator>
     </NavigationContainer>
   );
