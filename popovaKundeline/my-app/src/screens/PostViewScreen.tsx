@@ -10,7 +10,7 @@ ScrollView
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { getPost, Post } from '../api'; 
-import { RootStackParamList } from '../App'; 
+import { RootStackParamList } from '../../App'; 
 
 // Типизируем пропсы текущего экрана
 type Props = NativeStackScreenProps<RootStackParamList, 'PostView'>;

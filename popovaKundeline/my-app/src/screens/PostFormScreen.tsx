@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { createPost, updatePost, getPost } from '../api';
-import { RootStackParamList } from '../App';
+import { RootStackParamList } from '../../App';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PostForm'>;
 
