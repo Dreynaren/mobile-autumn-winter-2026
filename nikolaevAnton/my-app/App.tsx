@@ -7,6 +7,7 @@ import NameScreen from './screens/NameScreen';
 import TimerScreen from './screens/TimerScreen';
 import PostsScreen from './screens/PostsScreen';
 import PostViewScreen from './screens/PostViewScreen';
+import CreatePostScreen from './screens/CreatePostScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -29,6 +30,7 @@ export default function App() {
         <Tab.Screen name="Name" component={NameScreen} />
         <Tab.Screen name="Timer" component={TimerScreen} />
         <Tab.Screen name="Posts" component={PostsStack} options={{ headerShown: false }} />
+        <Tab.Screen name="Create" component={CreatePostScreen} />
       </Tab.Navigator>
     </NavigationContainer>
   );
