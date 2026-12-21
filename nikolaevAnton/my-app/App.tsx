@@ -7,6 +7,7 @@ import NameScreen from './screens/NameScreen';
 import TimerScreen from './screens/TimerScreen';
 import PostsScreen from './screens/PostsScreen';
 import PostViewScreen from './screens/PostViewScreen';
+import EditPostScreen from './screens/EditPostScreen';
 import CreatePostScreen from './screens/CreatePostScreen';
 
 const Tab = createBottomTabNavigator();
@@ -17,6 +18,7 @@ function PostsStack() {
     <Stack.Navigator>
       <Stack.Screen name="PostsList" component={PostsScreen} options={{ title: 'Posts' }} />
       <Stack.Screen name="PostView" component={PostViewScreen} options={{ title: 'Пост' }} />
+      <Stack.Screen name="EditPost" component={EditPostScreen} options={{ title: 'Редактировать' }} />
     </Stack.Navigator>
   );
 }

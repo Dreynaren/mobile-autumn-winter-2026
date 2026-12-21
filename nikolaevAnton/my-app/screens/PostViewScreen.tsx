@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator, Pressable, StyleSheet } from 'react-native';
-import { getPost, Post } from '../api';
+import { getPost, isMine, Post } from '../api';
 
 export default function PostViewScreen({ route, navigation }: any) {
   const id = route.params.id as number;
@@ -54,6 +54,15 @@ export default function PostViewScreen({ route, navigation }: any) {
       <Text style={styles.title}>{post.title}</Text>
       <Text style={styles.date}>{new Date(post.created_at).toLocaleString('ru-RU')}</Text>
       <Text style={styles.content}>{post.content}</Text>
+
+      {isMine(post) && (
+        <Pressable
+          style={styles.btn}
+          onPress={() => navigation.navigate('EditPost', { id: post.id })}
+        >
+          <Text style={styles.btnText}>Изменить</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -65,6 +74,6 @@ const styles = StyleSheet.create({
   date: { fontSize: 12, color: '#888' },
   content: { fontSize: 16, lineHeight: 24 },
   error: { color: '#c00', marginBottom: 12, textAlign: 'center' },
-  btn: { backgroundColor: '#111', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10 },
+  btn: { backgroundColor: '#111', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10, alignItems: 'center', marginTop: 16 },
   btnText: { color: '#fff', fontWeight: '600' },
 });
