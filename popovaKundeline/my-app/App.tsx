@@ -5,14 +5,17 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import CounterScreen from "./screens/CounterScreen";
-import WelcomeScreen from './screens/WelcomeScreen';
-import AboutScreen from './screens/AboutScreen';
-import TimerScreen from './screens/TimerScreen';
-import PostsScreen from './screens/PostsScreen';
-import PostViewScreen from './screens/PostViewScreen';
-import PostFormScreen from './screens/PostFormScreen'
-import AuthScreen from './screens/AuthScreen';
+import { AuthProvider, useAuth } from './src/auth/AuthContext';
+import LoginScreen from './src/screens/LoginScreen';
+import RegisterScreen from './src/screens/RegisterScreen';
+
+import CounterScreen from "./src/screens/CounterScreen";
+import WelcomeScreen from './src/screens/WelcomeScreen';
+import AboutScreen from './src/screens/AboutScreen';
+import TimerScreen from './src/screens/TimerScreen';
+import PostsScreen from './src/screens/PostsScreen';
+import PostViewScreen from './src/screens/PostViewScreen';
+import PostFormScreen from './src/screens/PostFormScreen'
 
 import { Ionicons } from "@expo/vector-icons";
 
@@ -23,9 +26,15 @@ export type RootStackParamList = {
   PostForm: { id?: number } | undefined;
 };
 
+export type AuthStackParamList = {
+  Login: undefined;
+  Register: undefined;
+};
+
 const Tab = createBottomTabNavigator();
 // Передаем типы в навигатор стека
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 
 
 // 2. Внутренний Стек-навигатор для вкладки "Посты"
@@ -51,60 +60,85 @@ function PostsStack() {
   );
 }
 
+function AuthStackScreen() {
+  return (
+    <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+      <AuthStack.Screen name="Login" component={LoginScreen} />
+      <AuthStack.Screen name="Register" component={RegisterScreen} />
+    </AuthStack.Navigator>
+  );
+}
+
+function MainTabs() {
+  return (
+    <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#0f7378' }}>
+      <Tab.Screen
+        name="Home"
+        component={WelcomeScreen}
+        options={{
+          title: 'Главная',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home-outline" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Counter"
+        component={CounterScreen}
+        options={{
+          title: 'Счётчик',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="add-circle-outline" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Timer"
+        component={TimerScreen}
+        options={{
+          title: 'Таймер',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="time-outline" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="PostsTab"
+        component={PostsStack}
+        options={{
+          title: 'Посты',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="newspaper-outline" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="About"
+        component={AboutScreen}
+        options={{
+          title: 'Обо мне',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person-outline" color={color} size={size} />
+          ),
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+function RootNavigator() {
+  const { user } = useAuth();
+  return user ? <MainTabs /> : <AuthStackScreen />;
+}
+
 export default function App() {
   return (
-    <NavigationContainer>
-      <Tab.Navigator>
-        <Tab.Screen name="Home" component={WelcomeScreen}
-        options={{
-          title: "Главная",
-          tabBarIcon: ({color, size}) => (
-            <Ionicons name="home-outline" color={color} size={size}/>
-          )
-        }}/>
-        
-        <Tab.Screen name="Counter" component={CounterScreen} 
-        options={{
-          title:"Счётчик",
-          tabBarIcon: ({color, size}) => (
-            <Ionicons name="add-circle-outline" color={color} size={size}/>
-          )
-        }}/>
-
-        <Tab.Screen name="Timer" component={TimerScreen}
-        options={{
-          title:"Таймер",
-          tabBarIcon: ({color, size}) =>(
-            <Ionicons name="time-outline" color={color} size={size}/>
-          )
-        }}/>
-
-        {/* Вместо одиночного экрана рендерим наш Стек навигации */}
-        <Tab.Screen name="PostsTab" component={PostsStack}
-        options={{
-          title: "Посты",
-          headerShown: false, // Отключаем дублирующий заголовок таб-бара
-          tabBarIcon: ({color, size}) => (
-            <Ionicons name="newspaper-outline" color={color} size={size}/>
-          )
-        }}/>
-
-        <Tab.Screen name="About" component={AboutScreen}
-        options={{
-          title: "Обо мне",
-          tabBarIcon: ({color, size}) => (
-            <Ionicons name="person-outline" color={color} size={size}/>
-          )
-        }}/>
-        <Tab.Screen name="Auth" component={AuthScreen}
-        options={{
-          title: "Регистрация",
-          tabBarIcon: ({color, size}) => (
-            <Ionicons name="log-in-outline" color={color} size={size}/>
-          )
-        }}
-        />
-      </Tab.Navigator>
-    </NavigationContainer>
+    <AuthProvider>
+      <NavigationContainer>
+        <StatusBar style="auto" />
+        <RootNavigator />
+      </NavigationContainer>
+    </AuthProvider>
   );
 }

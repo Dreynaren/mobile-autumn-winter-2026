@@ -1,5 +1,6 @@
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import ChatScreen from './src/screens/Chat/ChatScreen';
 import PostsScreen from './src/screens/Posts/PostsScreen';
 import CreatePostScreen from './src/screens/CreatePost/CreatePostScreen';
 import CounterScreen from './src/screens/Counter/CounterScreen';
@@ -40,6 +41,7 @@ export default function App() {
           tabBarHideOnKeyboard: true,
         }}
       >
+        <Tab.Screen name="Chat" component={ChatScreen} options={{ title: 'Chat' }} />
         <Tab.Screen name="Posts" component={PostsScreen} options={{ title: 'Posts' }} />
         <Tab.Screen name="Create" component={CreatePostScreen} options={{ title: 'Create' }} />
         <Tab.Screen name="Counter" component={CounterScreen} options={{ title: 'Counter' }} />
