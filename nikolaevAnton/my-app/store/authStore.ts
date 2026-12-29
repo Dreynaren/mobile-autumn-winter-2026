@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as api from '../api';
+import { usePostsStore } from './postsStore';
 
 type User = { id: number; email: string; created_at?: string };
 
@@ -28,7 +29,11 @@ export const useAuthStore = create<AuthState>()(
         const { user, token } = await api.register(email, password);
         set({ user, token });
       },
-      logout: () => set({ user: null, token: null }),
+      logout: () => {
+  set({ user: null, token: null });
+  usePostsStore.setState({ posts: [] });
+},
+
     }),
     {
       name: 'auth',
